@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import API from "../services/api";
 
 function Applications() {
-
     const [applications, setApplications] = useState([]);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("");
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const [formData, setFormData] = useState({
         company: "",
@@ -20,32 +21,70 @@ function Applications() {
         notes: ""
     });
 
-    // Fetch applications
+    // Fetch applications for Add, Edit and Delete operations
     const fetchApplications = async () => {
         try {
             const response = await API.get("/applications", {
                 params: { search, status }
             });
 
-            setApplications(response.data.data);
+            if (!Array.isArray(response.data.data)) {
+                throw new Error("Invalid applications response");
+            }
 
+            setApplications(response.data.data);
+            setError("");
         } catch (error) {
             console.error("Fetching error:", error);
+            setError("Unable to load applications. Please try again.");
         }
     };
 
+    // Fetch applications whenever search or status changes
     useEffect(() => {
-        fetchApplications();
+        let ignore = false;
+
+        const loadApplications = async () => {
+            try {
+                const response = await API.get("/applications", {
+                    params: { search, status }
+                });
+
+                if (!Array.isArray(response.data.data)) {
+                    throw new Error("Invalid applications response");
+                }
+
+                if (!ignore) {
+                    setApplications(response.data.data);
+                    setError("");
+                }
+            } catch (error) {
+                if (!ignore) {
+                    console.error("Fetching error:", error);
+                    setError("Unable to load applications. Please try again.");
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadApplications();
+
+        return () => {
+            ignore = true;
+        };
     }, [search, status]);
 
     // Handle form input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
 
-        setFormData({
-            ...formData,
+        setFormData((previousData) => ({
+            ...previousData,
             [name]: value
-        });
+        }));
     };
 
     // Reset form
@@ -68,18 +107,28 @@ function Applications() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        const cleanedData = {
+            ...formData,
+            company: formData.company.trim(),
+            role: formData.role.trim()
+        };
+
+        if (!cleanedData.company || !cleanedData.role) {
+            alert("Company name and job role are required.");
+            return;
+        }
+
         try {
             if (editingId) {
-                await API.put(`/applications/${editingId}`, formData);
+                await API.put(`/applications/${editingId}`, cleanedData);
                 alert("Application updated successfully!");
             } else {
-                await API.post("/applications", formData);
+                await API.post("/applications", cleanedData);
                 alert("Application added successfully!");
             }
 
             resetForm();
             await fetchApplications();
-
         } catch (error) {
             console.error("Save error:", error);
             alert(error.response?.data?.message || "Unable to save application");
@@ -120,8 +169,11 @@ function Applications() {
 
             alert("Application deleted successfully!");
 
-            await fetchApplications();
+            if (editingId === id) {
+                resetForm();
+            }
 
+            await fetchApplications();
         } catch (error) {
             console.error("Delete error:", error);
             alert(error.response?.data?.message || "Unable to delete application");
@@ -204,7 +256,8 @@ function Applications() {
 
                     <input
                         name="jobUrl"
-                        placeholder="Job URL"
+                        type="url"
+                        placeholder="Job URL (optional)"
                         value={formData.jobUrl}
                         onChange={handleChange}
                     />
@@ -250,59 +303,64 @@ function Applications() {
             {/* Applications Table */}
             <div className="applications-table">
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Company</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Job Type</th>
-                            <th>Location</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {applications.length === 0 ? (
+                {loading ? (
+                    <p>Loading applications...</p>
+                ) : error ? (
+                    <p className="error-message">{error}</p>
+                ) : (
+                    <table>
+                        <thead>
                             <tr>
-                                <td colSpan="6">No applications found.</td>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Job Type</th>
+                                <th>Location</th>
+                                <th>Actions</th>
                             </tr>
-                        ) : (
-                            applications.map((application) => (
-                                <tr key={application._id}>
-                                    <td>{application.company}</td>
-                                    <td>{application.role}</td>
-                                    <td>{application.status}</td>
-                                    <td>{application.jobType}</td>
-                                    <td>{application.location || "Not specified"}</td>
+                        </thead>
 
-                                    <td>
-                                        <div className="action-buttons">
-
-                                            <button
-                                                type="button"
-                                                className="edit-button"
-                                                onClick={() => handleEdit(application)}
-                                            >
-                                                Edit
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="delete-button"
-                                                onClick={() => handleDelete(application._id)}
-                                            >
-                                                Delete
-                                            </button>
-
-                                        </div>
-                                    </td>
+                        <tbody>
+                            {applications.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6">No applications found.</td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
+                            ) : (
+                                applications.map((application) => (
+                                    <tr key={application._id}>
+                                        <td>{application.company}</td>
+                                        <td>{application.role}</td>
+                                        <td>{application.status}</td>
+                                        <td>{application.jobType}</td>
+                                        <td>{application.location || "Not specified"}</td>
 
-                </table>
+                                        <td>
+                                            <div className="action-buttons">
+
+                                                <button
+                                                    type="button"
+                                                    className="edit-button"
+                                                    onClick={() => handleEdit(application)}
+                                                >
+                                                    Edit
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    className="delete-button"
+                                                    onClick={() => handleDelete(application._id)}
+                                                >
+                                                    Delete
+                                                </button>
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                )}
 
             </div>
 
