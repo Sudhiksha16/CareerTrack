@@ -129,6 +129,47 @@ Open the local URL provided by Vite in your browser.
 - Advanced analytics and reports
 - Cloud deployment
 
+
+## AI Development Experience – Code0
+
+Code0 VS Code Extension was used throughout the development of CareerTrack to assist with application understanding, code reviews, debugging, and testing.
+
+### Activity 1: Project Architecture Review
+
+- **Code0 Assistance:** Reviewed the MERN project architecture and explained the responsibilities of frontend, backend, routes, controllers, models, and database configuration.
+- **Independent Verification:** Verified the project folder structure, module imports, and frontend-backend integration.
+- **Outcome:** Established a structured and maintainable project architecture.
+
+### Activity 2: MongoDB Model Review
+
+- **Code0 Assistance:** Reviewed the Mongoose Application model, including field types, required fields, enum values, default values, and timestamps.
+- **Independent Verification:** Tested application creation and verified that records were stored in MongoDB.
+- **Outcome:** Confirmed the model structure and identified possible validation improvements.
+
+### Activity 3: Backend API Code Review
+
+- **Code0 Assistance:** Reviewed REST API endpoints, CRUD operations, search, status filtering, dashboard statistics, and error handling.
+- **Independent Verification:** Tested API requests, CRUD operations, invalid inputs, and database operations using Postman.
+- **Outcome:** Identified improvements related to query validation, pagination, authentication, and error handling.
+
+### Activity 4: React Frontend Code Review
+
+- **Code0 Assistance:** Reviewed React components, state management, Axios integration, form handling, search, and filtering.
+- **Independent Verification:** Executed the frontend ESLint check and tested application workflows.
+- **Improvements Implemented:** Refactored the Applications component to resolve React hook lint issues and introduced loading and error states.
+- **Outcome:** Frontend ESLint check passed with zero errors and warnings.
+
+### Activity 5: Full-Stack Testing and Debugging Review
+
+- **Code0 Assistance:** Reviewed frontend-backend integration, MongoDB configuration, API handling, validation, error handling, and production readiness.
+- **Independent Verification:** Executed frontend linting, production build, backend JavaScript syntax checks, and Git diff validation.
+- **Outcome:** All executed checks passed. Identified remaining improvements involving authentication, environment configuration, CORS restrictions, server-side validation, and pagination.
+
+### Key Takeaway
+
+Code0 helped improve development efficiency by supporting code understanding, debugging, and code reviews. Its recommendations were evaluated independently, selected improvements were implemented, and the application was verified through manual testing and development checks.
+
+
 ## Author
 
 **Sudhiksha D K**
