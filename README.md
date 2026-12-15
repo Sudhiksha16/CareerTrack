@@ -15,6 +15,14 @@ CareerTrack provides a centralized dashboard to monitor job application progress
 - **Visual Analytics:** View application status distribution through a pie chart.
 - **Recent Applications:** View recently added applications.
 
+## Screenshots
+
+### Dashboard
+![CareerTrack Dashboard](screenshots/dashboard.png)
+
+### Applications Management
+![Applications Page](screenshots/applications.png)
+
 ## Technology Stack
 
 | Layer | Technologies |
